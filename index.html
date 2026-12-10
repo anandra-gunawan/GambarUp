@@ -13,9 +13,10 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Gambar">
 
-<link rel="manifest" id="manifestLink">
-<link rel="apple-touch-icon" id="appleTouchIcon">
-<link rel="icon" id="favicon">
+<!-- ================= MANIFEST & IKON ================= -->
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
 
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -27,17 +28,20 @@
     color: #e7e9ee;
     -webkit-font-smoothing: antialiased;
     overscroll-behavior: none;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none; -webkit-user-select: none;
+    /* Safe area untuk iPhone notch */
+    padding: env(safe-area-inset-top) env(safe-area-inset-right)
+             env(safe-area-inset-bottom) env(safe-area-inset-left);
   }
 
-  /* ================= Area tampilan ================= */
-  .viewer { position: fixed; inset: 0; overflow: hidden; user-select: none; -webkit-user-select: none; }
+  .viewer { position: fixed; inset: 0; overflow: hidden; touch-action: pan-y; }
 
   .track {
     position: absolute; inset: 0;
     will-change: transform;
     transition: transform .45s cubic-bezier(.22, .61, .36, 1);
-    cursor: grab;
-    touch-action: pan-y;
+    cursor: grab; touch-action: pan-y;
   }
   .track.dragging { transition: none; cursor: grabbing; }
 
@@ -55,20 +59,19 @@
     object-fit: contain;
     border-radius: 18px;
     box-shadow: 0 30px 80px rgba(0, 0, 0, .65);
-    -webkit-user-drag: none;
-    pointer-events: none;
+    -webkit-user-drag: none; pointer-events: none;
   }
 
   /* ================= Tombol pengaturan ================= */
   .settings-btn {
-    position: fixed; top: 20px; right: 20px;
+    position: fixed; top: calc(20px + env(safe-area-inset-top));
+    right: calc(20px + env(safe-area-inset-right));
     width: 50px; height: 50px;
     display: grid; place-items: center;
     border-radius: 50%;
     border: 1px solid rgba(255,255,255,.14);
     background: rgba(255,255,255,.07);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
     color: #e7e9ee; cursor: pointer; z-index: 20;
     transition: background .25s, transform .35s cubic-bezier(.4,0,.2,1);
   }
@@ -77,7 +80,7 @@
 
   /* ================= Indikator ================= */
   .dots {
-    position: fixed; left: 50%; bottom: 40px;
+    position: fixed; left: 50%; bottom: calc(40px + env(safe-area-inset-bottom));
     transform: translateX(-50%);
     display: flex; gap: 8px; z-index: 15;
   }
@@ -90,7 +93,7 @@
   .dots span.active { background: #fff; transform: scale(1.2); }
 
   .swipe-hint {
-    position: fixed; left: 50%; bottom: 16px;
+    position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom));
     transform: translateX(-50%);
     font-size: 12px; letter-spacing: .3px;
     color: #6d7590; z-index: 15;
@@ -103,7 +106,7 @@
   .panel {
     position: fixed; top: 0; right: 0;
     height: 100%; width: min(370px, 100%);
-    padding: 26px 24px 32px;
+    padding: calc(26px + env(safe-area-inset-top)) 24px calc(32px + env(safe-area-inset-bottom));
     background: #161922;
     border-left: 1px solid rgba(255,255,255,.08);
     box-shadow: -20px 0 60px rgba(0,0,0,.5);
@@ -133,23 +136,17 @@
   }
 
   input[type="url"] {
-    width: 100%; padding: 12px 14px;
-    border-radius: 11px;
+    width: 100%; padding: 12px 14px; border-radius: 11px;
     border: 1px solid rgba(255,255,255,.12);
     background: rgba(255,255,255,.05);
-    color: #e7e9ee; font-size: 14px;
-    font-family: inherit; outline: none;
-    transition: border-color .2s, background .2s;
+    color: #e7e9ee; font-size: 14px; font-family: inherit;
+    outline: none; transition: border-color .2s, background .2s;
   }
   input[type="url"]::placeholder { color: #5d6579; }
-  input[type="url"]:focus {
-    border-color: #6366f1;
-    background: rgba(99,102,241,.1);
-  }
+  input[type="url"]:focus { border-color: #6366f1; background: rgba(99,102,241,.1); }
 
   .btn {
-    width: 100%; padding: 12px 16px;
-    border-radius: 11px;
+    width: 100%; padding: 12px 16px; border-radius: 11px;
     border: 1px solid rgba(255,255,255,.12);
     background: rgba(255,255,255,.06);
     color: #e7e9ee; font-size: 14px; font-weight: 550;
@@ -164,8 +161,7 @@
   }
   .btn.primary:hover { background: linear-gradient(135deg, #7275f5, #9a68ff); }
   .btn.danger {
-    margin-top: auto;
-    color: #ff9d9d;
+    margin-top: auto; color: #ff9d9d;
     border-color: rgba(255,120,120,.25);
     background: rgba(255,90,90,.08);
   }
@@ -182,10 +178,9 @@
 
   .hint { font-size: 12px; line-height: 1.5; color: #6d7590; }
 
-  /* ================= Install section ================= */
+  /* ================= Install box ================= */
   .install-box {
-    padding: 14px;
-    border-radius: 12px;
+    padding: 14px; border-radius: 12px;
     background: linear-gradient(135deg, rgba(99,102,241,.15), rgba(139,92,246,.15));
     border: 1px solid rgba(139,92,246,.3);
     display: flex; flex-direction: column; gap: 10px;
@@ -198,14 +193,13 @@
     position: fixed; inset: 0;
     background: rgba(0,0,0,.55);
     opacity: 0; pointer-events: none;
-    transition: opacity .35s ease;
-    z-index: 25;
+    transition: opacity .35s ease; z-index: 25;
   }
   .overlay.show { opacity: 1; pointer-events: auto; }
 
   /* ================= Toast ================= */
   .toast {
-    position: fixed; left: 50%; bottom: 96px;
+    position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom));
     transform: translate(-50%, 20px);
     padding: 12px 20px; border-radius: 12px;
     background: #232838;
@@ -219,39 +213,29 @@
   }
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
-  /* ================= Drag & drop file ================= */
   body.dragging-file .viewer {
     outline: 2px dashed #6366f1;
-    outline-offset: -18px;
-    border-radius: 20px;
+    outline-offset: -18px; border-radius: 20px;
   }
 
   @media (max-width: 480px) {
     .slide { padding: 16px; }
-    .settings-btn { top: 14px; right: 14px; width: 46px; height: 46px; }
-    .dots { bottom: 34px; }
+    .settings-btn { width: 46px; height: 46px; }
+    .dots { bottom: calc(34px + env(safe-area-inset-bottom)); }
   }
 </style>
 </head>
 <body>
 
-  <!-- ============ Area gambar ============ -->
   <div class="viewer" id="viewer">
     <div class="track" id="track">
-      <div class="slide slide-prev is-hidden" id="slidePrev">
-        <img alt="" draggable="false">
-      </div>
-      <div class="slide slide-center">
-        <img id="gambar" alt="Gambar yang ditampilkan" draggable="false">
-      </div>
-      <div class="slide slide-next is-hidden" id="slideNext">
-        <img alt="" draggable="false">
-      </div>
+      <div class="slide slide-prev is-hidden" id="slidePrev"><img alt="" draggable="false"></div>
+      <div class="slide slide-center"><img id="gambar" alt="Gambar" draggable="false"></div>
+      <div class="slide slide-next is-hidden" id="slideNext"><img alt="" draggable="false"></div>
     </div>
   </div>
 
-  <!-- ============ Tombol pengaturan ============ -->
-  <button class="settings-btn" id="settingsBtn" aria-label="Buka pengaturan" title="Pengaturan">
+  <button class="settings-btn" id="settingsBtn" aria-label="Pengaturan" title="Pengaturan">
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
          stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
       <circle cx="12" cy="12" r="3"></circle>
@@ -259,25 +243,22 @@
     </svg>
   </button>
 
-  <!-- ============ Indikator ============ -->
   <div class="dots" id="dots" aria-hidden="true"></div>
   <div class="swipe-hint" id="swipeHint">Geser ke kiri / kanan atau tekan ← →</div>
 
-  <!-- ============ Overlay ============ -->
   <div class="overlay" id="overlay"></div>
 
-  <!-- ============ Panel ============ -->
   <aside class="panel" id="panel" aria-hidden="true">
     <div class="panel-head">
       <h2>Pengaturan</h2>
-      <button class="close-btn" id="closeBtn" aria-label="Tutup panel">&times;</button>
+      <button class="close-btn" id="closeBtn" aria-label="Tutup">&times;</button>
     </div>
 
     <!-- Install PWA -->
     <div class="install-box" id="installSection" hidden>
       <button class="btn primary" id="installBtn">📲 Instal Aplikasi</button>
-      <p id="installHint" hidden>Di iOS: ketuk ikon <strong>Bagikan</strong> di Safari, lalu pilih <strong>"Tambahkan ke Layar Utama"</strong>.</p>
-      <p id="installHintGeneric" hidden>Tambahkan aplikasi ini ke layar utama untuk pengalaman seperti aplikasi native — bisa dibuka offline.</p>
+      <p id="installHint" hidden>Di iOS: ketuk ikon <strong>Bagikan</strong>, lalu pilih <strong>"Tambahkan ke Layar Utama"</strong>.</p>
+      <p id="installHintGeneric" hidden>Tambahkan aplikasi ke layar utama untuk pengalaman seperti aplikasi native — bisa dibuka offline.</p>
     </div>
 
     <div class="field">
@@ -299,148 +280,27 @@
   </aside>
 
 <script>
-/* ============================================================
-   PWA SETUP — manifest & ikon digenerate otomatis via canvas
-   ============================================================ */
-(function initPWA() {
-  "use strict";
-
-  if (location.protocol === "file:") {
-    console.warn("[PWA] Dijalankan via file:// — fitur PWA dinonaktifkan. Gunakan HTTP(S).");
-    return;
-  }
-
-  const base = new URL("./", location.href).href;
-
-  /* -------- Generator ikon -------- */
-  function generateIcon(size) {
-    const canvas = document.createElement("canvas");
-    canvas.width = canvas.height = size;
-    const ctx = canvas.getContext("2d");
-    const s = size;
-
-    const grad = ctx.createLinearGradient(0, 0, s, s);
-    grad.addColorStop(0, "#6366f1");
-    grad.addColorStop(0.5, "#8b5cf6");
-    grad.addColorStop(1, "#ec4899");
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, s, s);
-
-    const pad = s * 0.22;
-    const w = s - pad * 2;
-    const h = w * 0.78;
-    const x = pad;
-    const y = (s - h) / 2;
-    const r = s * 0.06;
-
-    ctx.strokeStyle = "rgba(255,255,255,0.92)";
-    ctx.lineWidth = s * 0.045;
-    ctx.lineCap = "round";
-    ctx.lineJoin = "round";
-
-    // Bingkai
-    ctx.beginPath();
-    ctx.moveTo(x + r, y);
-    ctx.lineTo(x + w - r, y);
-    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-    ctx.lineTo(x + w, y + h - r);
-    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-    ctx.lineTo(x + r, y + h);
-    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-    ctx.lineTo(x, y + r);
-    ctx.quadraticCurveTo(x, y, x + r, y);
-    ctx.closePath();
-    ctx.stroke();
-
-    // Matahari
-    ctx.fillStyle = "rgba(255,255,255,0.92)";
-    ctx.beginPath();
-    ctx.arc(x + w * 0.3, y + h * 0.35, s * 0.055, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Gunung
-    ctx.strokeStyle = "rgba(255,255,255,0.92)";
-    ctx.lineWidth = s * 0.04;
-    ctx.beginPath();
-    ctx.moveTo(x + w * 0.15, y + h * 0.8);
-    ctx.lineTo(x + w * 0.4,  y + h * 0.5);
-    ctx.lineTo(x + w * 0.6,  y + h * 0.7);
-    ctx.lineTo(x + w * 0.75, y + h * 0.55);
-    ctx.lineTo(x + w * 0.9,  y + h * 0.8);
-    ctx.stroke();
-
-    return canvas.toDataURL("image/png");
-  }
-
-  const icon192 = generateIcon(192);
-  const icon512 = generateIcon(512);
-
-  /* -------- Manifest -------- */
-  const manifest = {
-    name: "Penampil Gambar",
-    short_name: "Gambar",
-    description: "Aplikasi penampil gambar sederhana dengan swipe",
-    start_url: base,
-    scope: base,
-    display: "standalone",
-    orientation: "any",
-    background_color: "#0d0f14",
-    theme_color: "#1b1f2a",
-    lang: "id",
-    icons: [
-      { src: icon192, sizes: "192x192", type: "image/png", purpose: "any" },
-      { src: icon512, sizes: "512x512", type: "image/png", purpose: "any" },
-      { src: icon192, sizes: "192x192", type: "image/png", purpose: "maskable" },
-      { src: icon512, sizes: "512x512", type: "image/png", purpose: "maskable" }
-    ]
-  };
-
-  const manifestBlob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
-  document.getElementById("manifestLink").href = URL.createObjectURL(manifestBlob);
-  document.getElementById("appleTouchIcon").href = icon192;
-  document.getElementById("favicon").href = icon192;
-
-  /* -------- Registrasi Service Worker -------- */
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js").then(function (reg) {
-        console.log("[PWA] Service Worker terdaftar, scope:", reg.scope);
-      }).catch(function (err) {
-        console.warn("[PWA] Gagal mendaftarkan Service Worker:", err);
-      });
-    });
-  }
-})();
-
-
-/* ============================================================
-   APLIKASI UTAMA
-   ============================================================ */
 (function () {
   "use strict";
 
-  /* ---------- Konfigurasi ---------- */
+  /* ============ KONFIGURASI ============ */
   const STORAGE_KEY = "penampil-gambar-v2";
 
   function placeholder(label, c1, c2) {
     return "data:image/svg+xml;utf8," + encodeURIComponent(`
       <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
-        <defs>
-          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stop-color="${c1}"/>
-            <stop offset="1" stop-color="${c2}"/>
-          </linearGradient>
-        </defs>
+        <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/>
+        </linearGradient></defs>
         <rect width="1200" height="800" fill="url(#g)"/>
-        <g fill="none" stroke="#ffffff" stroke-opacity="0.85" stroke-width="14"
+        <g fill="none" stroke="#fff" stroke-opacity="0.85" stroke-width="14"
            stroke-linecap="round" stroke-linejoin="round">
           <rect x="420" y="250" width="360" height="280" rx="28"/>
           <circle cx="525" cy="345" r="32"/>
           <path d="M420 500 L545 400 L655 480 L725 425 L780 480"/>
         </g>
-        <text x="600" y="615" text-anchor="middle"
-              font-family="system-ui, sans-serif" font-size="34"
-              fill="#ffffff" fill-opacity="0.92">${label}</text>
+        <text x="600" y="615" text-anchor="middle" font-family="system-ui,sans-serif"
+              font-size="34" fill="#fff" fill-opacity="0.92">${label}</text>
       </svg>
     `);
   }
@@ -451,40 +311,38 @@
     placeholder("Gambar 3", "#ec4899", "#f59e0b")
   ];
 
-  /* ---------- State ---------- */
   let images = DEFAULT_IMAGES.slice();
   let index = 0;
 
-  /* ---------- Elemen ---------- */
-  const viewer     = document.getElementById("viewer");
-  const track      = document.getElementById("track");
-  const slidePrev  = document.getElementById("slidePrev");
-  const slideNext  = document.getElementById("slideNext");
-  const imgPrev    = slidePrev.querySelector("img");
-  const imgCenter  = document.getElementById("gambar");
-  const imgNext    = slideNext.querySelector("img");
-  const dotsEl     = document.getElementById("dots");
-  const hintEl     = document.getElementById("swipeHint");
-
+  /* ============ ELEMEN ============ */
+  const viewer    = document.getElementById("viewer");
+  const track     = document.getElementById("track");
+  const slidePrev = document.getElementById("slidePrev");
+  const slideNext = document.getElementById("slideNext");
+  const imgPrev   = slidePrev.querySelector("img");
+  const imgCenter = document.getElementById("gambar");
+  const imgNext   = slideNext.querySelector("img");
+  const dotsEl    = document.getElementById("dots");
+  const hintEl    = document.getElementById("swipeHint");
   const settingsBtn = document.getElementById("settingsBtn");
-  const panel       = document.getElementById("panel");
-  const overlay     = document.getElementById("overlay");
-  const closeBtn    = document.getElementById("closeBtn");
-  const urlInput    = document.getElementById("urlInput");
+  const panel     = document.getElementById("panel");
+  const overlay   = document.getElementById("overlay");
+  const closeBtn  = document.getElementById("closeBtn");
+  const urlInput  = document.getElementById("urlInput");
   const applyUrlBtn = document.getElementById("applyUrl");
-  const fileInput   = document.getElementById("fileInput");
+  const fileInput = document.getElementById("fileInput");
   const pickFileBtn = document.getElementById("pickFile");
-  const resetBtn    = document.getElementById("resetBtn");
+  const resetBtn  = document.getElementById("resetBtn");
 
-  /* ---------- Toast ---------- */
+  /* ============ TOAST ============ */
   let toastTimer = null;
-  function toast(message) {
+  function toast(msg) {
     const old = document.querySelector(".toast");
     if (old) old.remove();
     clearTimeout(toastTimer);
     const el = document.createElement("div");
     el.className = "toast";
-    el.textContent = message;
+    el.textContent = msg;
     document.body.appendChild(el);
     requestAnimationFrame(() => el.classList.add("show"));
     toastTimer = setTimeout(() => {
@@ -493,7 +351,7 @@
     }, 2400);
   }
 
-  /* ---------- Render slide ---------- */
+  /* ============ RENDER ============ */
   function setSrc(imgEl, src) {
     if (src == null) { imgEl.removeAttribute("src"); return; }
     if (imgEl.getAttribute("src") === src) return;
@@ -501,18 +359,12 @@
   }
 
   function renderSlides() {
-    const n = images.length;
-    const hasSides = n > 1;
-    const prevSrc = hasSides ? images[(index - 1 + n) % n] : null;
-    const nextSrc = hasSides ? images[(index + 1) % n] : null;
-
+    const n = images.length, hasSides = n > 1;
     setSrc(imgCenter, images[index]);
-    setSrc(imgPrev, prevSrc);
-    setSrc(imgNext, nextSrc);
-
+    setSrc(imgPrev, hasSides ? images[(index - 1 + n) % n] : null);
+    setSrc(imgNext, hasSides ? images[(index + 1) % n] : null);
     slidePrev.classList.toggle("is-hidden", !hasSides);
     slideNext.classList.toggle("is-hidden", !hasSides);
-
     renderDots();
     hintEl.classList.toggle("hide", !hasSides);
   }
@@ -528,59 +380,54 @@
     }
   }
 
-  /* ---------- Penyimpanan ---------- */
+  /* ============ STORAGE ============ */
   function persist() {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ images: images, index: index }));
-    } catch (err) {
-      toast("Gambar tampil, tapi gagal disimpan permanen.");
-    }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ images, index }));
+    } catch (e) { toast("Gambar tampil, tapi gagal disimpan permanen."); }
   }
 
   function load() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return;
-      const data = JSON.parse(raw);
-      if (data && Array.isArray(data.images) && data.images.length) {
-        images = data.images;
-        const i = Number(data.index) || 0;
+      const d = JSON.parse(raw);
+      if (d && Array.isArray(d.images) && d.images.length) {
+        images = d.images;
+        const i = Number(d.index) || 0;
         index = Math.min(Math.max(0, i), images.length - 1);
       }
-    } catch (err) { /* abaikan */ }
+    } catch (e) {}
   }
 
-  /* ---------- Logika geser ---------- */
+  /* ============ GESER ============ */
   let dragging = false, activePointer = null, startX = 0, dx = 0, baseOffset = 0, animating = false;
 
   function readOffset() {
     const t = getComputedStyle(track).transform;
     if (!t || t === "none") return 0;
-    try { return new DOMMatrixReadOnly(t).m41; } catch (err) { return 0; }
+    try { return new DOMMatrixReadOnly(t).m41; } catch (e) { return 0; }
   }
 
-  function onPointerDown(e) {
+  function onDown(e) {
     if (animating || images.length < 2) return;
     if (e.pointerType === "mouse" && e.button !== 0) return;
-    dragging = true;
-    activePointer = e.pointerId;
-    startX = e.clientX;
-    dx = 0;
-    baseOffset = readOffset();
+    dragging = true; activePointer = e.pointerId;
+    startX = e.clientX; dx = 0; baseOffset = readOffset();
     track.classList.add("dragging");
-    track.style.transform = "translateX(" + baseOffset + "px)";
+    track.style.transform = `translateX(${baseOffset}px)`;
     void track.offsetWidth;
     try { viewer.setPointerCapture(e.pointerId); } catch (err) {}
     hintEl.classList.add("hide");
   }
 
-  function onPointerMove(e) {
+  function onMove(e) {
     if (!dragging || e.pointerId !== activePointer) return;
     dx = e.clientX - startX;
-    track.style.transform = "translateX(" + (baseOffset + dx) + "px)";
+    track.style.transform = `translateX(${baseOffset + dx}px)`;
   }
 
-  function onPointerUp(e) {
+  function onUp(e) {
     if (!dragging) return;
     if (e && e.pointerId !== activePointer) return;
     dragging = false;
@@ -589,12 +436,9 @@
     track.classList.remove("dragging");
     void track.offsetWidth;
     const total = baseOffset + dx;
-    const threshold = Math.max(55, viewer.clientWidth * 0.14);
-    if (Math.abs(total) > threshold) {
-      slideTo(total < 0 ? 1 : -1);
-    } else {
-      track.style.transform = "translateX(0px)";
-    }
+    const th = Math.max(55, viewer.clientWidth * 0.14);
+    if (Math.abs(total) > th) slideTo(total < 0 ? 1 : -1);
+    else track.style.transform = "translateX(0px)";
     dx = 0; baseOffset = 0;
   }
 
@@ -602,23 +446,18 @@
     if (animating || images.length < 2) return;
     animating = true;
     const w = viewer.clientWidth;
-    track.style.transform = "translateX(" + (dir === 1 ? -w : w) + "px)";
-
-    let finished = false;
+    track.style.transform = `translateX(${dir === 1 ? -w : w}px)`;
+    let done = false;
     function finish() {
-      if (finished) return;
-      finished = true;
+      if (done) return; done = true;
       track.removeEventListener("transitionend", onEnd);
       clearTimeout(timer);
-
       index = (index + dir + images.length) % images.length;
-      renderSlides();
-      persist();
-
+      renderSlides(); persist();
       track.classList.add("dragging");
       track.style.transform = "translateX(0px)";
       void track.offsetWidth;
-      requestAnimationFrame(function () {
+      requestAnimationFrame(() => {
         track.classList.remove("dragging");
         animating = false;
       });
@@ -630,168 +469,159 @@
     const timer = setTimeout(finish, 700);
   }
 
-  viewer.addEventListener("pointerdown", onPointerDown);
-  viewer.addEventListener("pointermove", onPointerMove);
-  viewer.addEventListener("pointerup", onPointerUp);
-  viewer.addEventListener("pointercancel", onPointerUp);
+  viewer.addEventListener("pointerdown", onDown);
+  viewer.addEventListener("pointermove", onMove);
+  viewer.addEventListener("pointerup", onUp);
+  viewer.addEventListener("pointercancel", onUp);
+  document.addEventListener("dragstart", e => { if (e.target.tagName === "IMG") e.preventDefault(); });
 
-  document.addEventListener("dragstart", function (e) {
-    if (e.target && e.target.tagName === "IMG") e.preventDefault();
-  });
-
-  /* ---------- Panel ---------- */
+  /* ============ PANEL ============ */
   function openPanel() {
     panel.classList.add("open");
     panel.setAttribute("aria-hidden", "false");
     overlay.classList.add("show");
-    settingsBtn.setAttribute("aria-expanded", "true");
     setTimeout(() => urlInput.focus(), 380);
   }
   function closePanel() {
     panel.classList.remove("open");
     panel.setAttribute("aria-hidden", "true");
     overlay.classList.remove("show");
-    settingsBtn.setAttribute("aria-expanded", "false");
   }
-  function togglePanel() { panel.classList.contains("open") ? closePanel() : openPanel(); }
-
-  settingsBtn.addEventListener("click", togglePanel);
+  settingsBtn.addEventListener("click", () => panel.classList.contains("open") ? closePanel() : openPanel());
   closeBtn.addEventListener("click", closePanel);
   overlay.addEventListener("click", closePanel);
 
-  /* ---------- Ganti gambar ---------- */
+  /* ============ GANTI GAMBAR ============ */
   function applyImage(src) {
     const pre = new Image();
-    pre.onload = function () {
-      images[index] = src;
-      renderSlides();
-      persist();
-      closePanel();
+    pre.onload = () => {
+      images[index] = src; renderSlides(); persist(); closePanel();
       toast("Gambar diperbarui.");
     };
-    pre.onerror = function () { toast("Gagal memuat gambar. Periksa kembali URL-nya."); };
+    pre.onerror = () => toast("Gagal memuat gambar. Periksa URL-nya.");
     pre.src = src;
   }
 
   function applyFromUrl() {
     const url = urlInput.value.trim();
-    if (!url) { toast("Masukkan URL gambar terlebih dahulu."); urlInput.focus(); return; }
-    applyImage(url);
-    urlInput.value = "";
+    if (!url) { toast("Masukkan URL terlebih dahulu."); urlInput.focus(); return; }
+    applyImage(url); urlInput.value = "";
   }
   applyUrlBtn.addEventListener("click", applyFromUrl);
-  urlInput.addEventListener("keydown", function (e) { if (e.key === "Enter") applyFromUrl(); });
+  urlInput.addEventListener("keydown", e => { if (e.key === "Enter") applyFromUrl(); });
 
   pickFileBtn.addEventListener("click", () => fileInput.click());
-  fileInput.addEventListener("change", function (e) {
-    const file = e.target.files && e.target.files[0];
-    if (!file) return;
-    if (!file.type.startsWith("image/")) { toast("File harus berupa gambar."); fileInput.value = ""; return; }
-    const reader = new FileReader();
-    reader.onload = (ev) => applyImage(ev.target.result);
-    reader.onerror = () => toast("Gagal membaca file.");
-    reader.readAsDataURL(file);
+  fileInput.addEventListener("change", e => {
+    const f = e.target.files[0]; if (!f) return;
+    if (!f.type.startsWith("image/")) { toast("File harus gambar."); fileInput.value = ""; return; }
+    const r = new FileReader();
+    r.onload = ev => applyImage(ev.target.result);
+    r.onerror = () => toast("Gagal membaca file.");
+    r.readAsDataURL(f);
     fileInput.value = "";
   });
 
-  resetBtn.addEventListener("click", function () {
-    images = DEFAULT_IMAGES.slice();
-    index = 0;
-    renderSlides();
-    try { localStorage.removeItem(STORAGE_KEY); } catch (err) {}
-    closePanel();
-    toast("Gambar dikembalikan ke default.");
+  resetBtn.addEventListener("click", () => {
+    images = DEFAULT_IMAGES.slice(); index = 0; renderSlides();
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+    closePanel(); toast("Gambar dikembalikan ke default.");
   });
 
-  /* ---------- Drag & drop file ---------- */
-  let dragCounter = 0;
-  window.addEventListener("dragenter", function (e) {
-    e.preventDefault(); dragCounter++;
-    document.body.classList.add("dragging-file");
-  });
+  /* ============ DRAG & DROP FILE ============ */
+  let dragC = 0;
+  window.addEventListener("dragenter", e => { e.preventDefault(); dragC++; document.body.classList.add("dragging-file"); });
   window.addEventListener("dragover", e => e.preventDefault());
-  window.addEventListener("dragleave", function (e) {
-    e.preventDefault();
-    dragCounter = Math.max(0, dragCounter - 1);
-    if (dragCounter === 0) document.body.classList.remove("dragging-file");
+  window.addEventListener("dragleave", e => {
+    e.preventDefault(); dragC = Math.max(0, dragC - 1);
+    if (dragC === 0) document.body.classList.remove("dragging-file");
   });
-  window.addEventListener("drop", function (e) {
-    e.preventDefault(); dragCounter = 0;
+  window.addEventListener("drop", e => {
+    e.preventDefault(); dragC = 0;
     document.body.classList.remove("dragging-file");
-    const file = e.dataTransfer.files && e.dataTransfer.files[0];
-    if (!file) return;
-    if (!file.type.startsWith("image/")) { toast("File harus berupa gambar."); return; }
-    const reader = new FileReader();
-    reader.onload = (ev) => applyImage(ev.target.result);
-    reader.readAsDataURL(file);
+    const f = e.dataTransfer.files[0]; if (!f) return;
+    if (!f.type.startsWith("image/")) { toast("File harus gambar."); return; }
+    const r = new FileReader();
+    r.onload = ev => applyImage(ev.target.result);
+    r.readAsDataURL(f);
   });
 
-  /* ---------- Keyboard ---------- */
-  document.addEventListener("keydown", function (e) {
-    if (panel.classList.contains("open")) {
-      if (e.key === "Escape") closePanel();
-      return;
-    }
+  /* ============ KEYBOARD ============ */
+  document.addEventListener("keydown", e => {
+    if (panel.classList.contains("open")) { if (e.key === "Escape") closePanel(); return; }
     if (e.key === "ArrowLeft")  { e.preventDefault(); slideTo(-1); }
     if (e.key === "ArrowRight") { e.preventDefault(); slideTo(1); }
   });
 
-  /* ---------- Inisialisasi ---------- */
-  load();
-  renderSlides();
+  /* ============ INISIALISASI ============ */
+  load(); renderSlides();
   hintEl.classList.toggle("hide", images.length < 2);
 
-
   /* ============================================================
-     INSTALL PROMPT
+     PWA: REGISTRASI SERVICE WORKER + INSTALL PROMPT
      ============================================================ */
-  (function setupInstall() {
-    const installSection   = document.getElementById("installSection");
-    const installBtn       = document.getElementById("installBtn");
-    const installHint      = document.getElementById("installHint");
-    const installHintGen   = document.getElementById("installHintGeneric");
+  const isStandalone =
+    window.matchMedia("(display-mode: standalone)").matches ||
+    window.navigator.standalone === true;
 
-    const isStandalone = window.matchMedia("(display-mode: standalone)").matches
-                      || window.navigator.standalone === true;
-    if (isStandalone) return;
+  if (isStandalone) {
+    document.body.classList.add("standalone");
+    console.log("[PWA] Berjalan dalam mode standalone ✓");
+  }
+
+  // Registrasi Service Worker
+  if ("serviceWorker" in navigator && location.protocol !== "file:") {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("sw.js")
+        .then(reg => console.log("[PWA] SW terdaftar:", reg.scope))
+        .catch(err => console.warn("[PWA] SW gagal:", err));
+    });
+  }
+
+  // Install prompt
+  (function setupInstall() {
+    const installSection  = document.getElementById("installSection");
+    const installBtn      = document.getElementById("installBtn");
+    const installHint     = document.getElementById("installHint");
+    const installHintGen  = document.getElementById("installHintGeneric");
+
+    if (isStandalone) return; // sudah terinstal
 
     const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
 
-    // iOS: tampilkan petunjuk manual
+    // iOS: tampilkan instruksi manual
     if (isIOS) {
       installHint.hidden = false;
       installSection.hidden = false;
       return;
     }
 
-    // Android/Desktop: tangkap event install
     let deferredPrompt = null;
-    window.addEventListener("beforeinstallprompt", function (e) {
+
+    window.addEventListener("beforeinstallprompt", e => {
       e.preventDefault();
       deferredPrompt = e;
-      installBtn.hidden = false;
       installSection.hidden = false;
+      installBtn.hidden = false;
     });
 
-    // Fallback: kalau after 3 detik tidak ada event tapi browser support PWA
-    setTimeout(function () {
-      if (!deferredPrompt && !isStandalone && installSection.hidden) {
-        if (!("BeforeInstallPromptEvent" in window) && "serviceWorker" in navigator) {
-          installHintGen.hidden = false;
-          installSection.hidden = false;
-        }
-      }
-    }, 3000);
-
-    installBtn.addEventListener("click", async function () {
+    installBtn.addEventListener("click", async () => {
       if (!deferredPrompt) return;
       deferredPrompt.prompt();
       const { outcome } = await deferredPrompt.userChoice;
+      console.log("[PWA] Install outcome:", outcome);
       if (outcome === "accepted") installBtn.hidden = true;
       deferredPrompt = null;
     });
 
-    window.addEventListener("appinstalled", function () {
+    // Fallback: setelah 3 detik, jika prompt tidak muncul tapi browser mendukung PWA
+    setTimeout(() => {
+      if (!deferredPrompt && !isStandalone && installSection.hidden) {
+        installHintGen.hidden = false;
+        installSection.hidden = false;
+      }
+    }, 3000);
+
+    window.addEventListener("appinstalled", () => {
       installSection.hidden = true;
       toast("Aplikasi berhasil diinstal! 🎉");
     });
