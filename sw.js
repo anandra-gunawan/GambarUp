@@ -1,4 +1,4 @@
-const CACHE = "penampil-gambar-v1";
+const CACHE = "penampil-gambar-v2";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg", "./sw.js"];
 
 /* Install: cache aset inti */
