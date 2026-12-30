@@ -3,7 +3,7 @@
    Strategi: cache-first + stale-while-revalidate
    ============================================================ */
 
-const CACHE = "penampil-gambar-v3";
+const CACHE = "penampil-gambar-v4";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg", "./sw.js"];
 
 /* ---------- Install: simpan aset inti ---------- */
