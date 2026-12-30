@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Penampil Gambar</title>
 
-<!-- ================= META PWA ================= -->
 <meta name="theme-color" content="#1b1f2a">
 <meta name="description" content="Aplikasi penampil gambar sederhana dengan swipe">
 <meta name="mobile-web-app-capable" content="yes">
@@ -13,7 +12,6 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Gambar">
 
-<!-- ================= MANIFEST & IKON ================= -->
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="apple-touch-icon" href="icon.svg">
@@ -30,7 +28,6 @@
     overscroll-behavior: none;
     -webkit-tap-highlight-color: transparent;
     user-select: none; -webkit-user-select: none;
-    /* Safe area untuk iPhone notch */
     padding: env(safe-area-inset-top) env(safe-area-inset-right)
              env(safe-area-inset-bottom) env(safe-area-inset-left);
   }
@@ -62,7 +59,7 @@
     -webkit-user-drag: none; pointer-events: none;
   }
 
-  /* ================= Tombol pengaturan ================= */
+  /* ================= Tombol pengaturan (kanan atas) ================= */
   .settings-btn {
     position: fixed; top: calc(20px + env(safe-area-inset-top));
     right: calc(20px + env(safe-area-inset-right));
@@ -77,6 +74,32 @@
   }
   .settings-btn:hover { background: rgba(255,255,255,.16); transform: rotate(90deg); }
   .settings-btn:active { transform: rotate(90deg) scale(.93); }
+
+  /* ================= === TAMBAHAN: Tombol unduh (kiri atas) === ================= */
+  .download-btn {
+    position: fixed; top: calc(20px + env(safe-area-inset-top));
+    left: calc(20px + env(safe-area-inset-left));
+    width: 50px; height: 50px;
+    display: grid; place-items: center;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,.14);
+    background: rgba(255,255,255,.07);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    color: #e7e9ee; cursor: pointer; z-index: 20;
+    transition: background .25s, transform .35s cubic-bezier(.4,0,.2,1),
+                opacity .25s;
+  }
+  .download-btn:hover { background: rgba(255,255,255,.16); transform: translateY(-2px); }
+  .download-btn:active { transform: translateY(0) scale(.93); }
+  .download-btn.busy {
+    pointer-events: none;
+    opacity: .55;
+    animation: pulse .9s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: .55; }
+    50%      { transform: scale(.9); opacity: .35; }
+  }
 
   /* ================= Indikator ================= */
   .dots {
@@ -177,8 +200,17 @@
   }
 
   .hint { font-size: 12px; line-height: 1.5; color: #6d7590; }
+  kbd {
+    display: inline-block;
+    padding: 1px 6px;
+    font-size: 11px;
+    font-family: ui-monospace, Menlo, monospace;
+    background: rgba(255,255,255,.09);
+    border: 1px solid rgba(255,255,255,.14);
+    border-radius: 4px;
+    color: #b4b9cb;
+  }
 
-  /* ================= Install box ================= */
   .install-box {
     padding: 14px; border-radius: 12px;
     background: linear-gradient(135deg, rgba(99,102,241,.15), rgba(139,92,246,.15));
@@ -188,7 +220,6 @@
   .install-box[hidden] { display: none; }
   .install-box p { font-size: 12.5px; color: #b4b9cb; line-height: 1.5; }
 
-  /* ================= Overlay ================= */
   .overlay {
     position: fixed; inset: 0;
     background: rgba(0,0,0,.55);
@@ -197,7 +228,6 @@
   }
   .overlay.show { opacity: 1; pointer-events: auto; }
 
-  /* ================= Toast ================= */
   .toast {
     position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom));
     transform: translate(-50%, 20px);
@@ -220,7 +250,7 @@
 
   @media (max-width: 480px) {
     .slide { padding: 16px; }
-    .settings-btn { width: 46px; height: 46px; }
+    .settings-btn, .download-btn { width: 46px; height: 46px; }
     .dots { bottom: calc(34px + env(safe-area-inset-bottom)); }
   }
 </style>
@@ -234,6 +264,16 @@
       <div class="slide slide-next is-hidden" id="slideNext"><img alt="" draggable="false"></div>
     </div>
   </div>
+
+  <!-- === TAMBAHAN: Tombol unduh (kiri atas) === -->
+  <button class="download-btn" id="downloadBtn" aria-label="Unduh gambar" title="Unduh gambar (Ctrl+S)">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+      <polyline points="7 10 12 15 17 10"/>
+      <line x1="12" y1="15" x2="12" y2="3"/>
+    </svg>
+  </button>
 
   <button class="settings-btn" id="settingsBtn" aria-label="Pengaturan" title="Pengaturan">
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -254,7 +294,6 @@
       <button class="close-btn" id="closeBtn" aria-label="Tutup">&times;</button>
     </div>
 
-    <!-- Install PWA -->
     <div class="install-box" id="installSection" hidden>
       <button class="btn primary" id="installBtn">📲 Instal Aplikasi</button>
       <p id="installHint" hidden>Di iOS: ketuk ikon <strong>Bagikan</strong>, lalu pilih <strong>"Tambahkan ke Layar Utama"</strong>.</p>
@@ -275,6 +314,9 @@
       <button class="btn" id="pickFile">Pilih Gambar…</button>
       <p class="hint">Bisa juga menyeret &amp; melepas file gambar ke area tampilan.</p>
     </div>
+
+    <!-- === TAMBAHAN: Info shortcut unduh === -->
+    <p class="hint">💡 Tekan <kbd>Ctrl</kbd>+<kbd>S</kbd> (atau <kbd>⌘</kbd>+<kbd>S</kbd> di Mac) untuk mengunduh gambar yang tampil.</p>
 
     <button class="btn danger" id="resetBtn">Kembalikan Gambar Default</button>
   </aside>
@@ -325,6 +367,7 @@
   const dotsEl    = document.getElementById("dots");
   const hintEl    = document.getElementById("swipeHint");
   const settingsBtn = document.getElementById("settingsBtn");
+  const downloadBtn = document.getElementById("downloadBtn"); // === TAMBAHAN ===
   const panel     = document.getElementById("panel");
   const overlay   = document.getElementById("overlay");
   const closeBtn  = document.getElementById("closeBtn");
@@ -545,11 +588,115 @@
     r.readAsDataURL(f);
   });
 
+  /* ============================================================
+     === TAMBAHAN: FITUR DOWNLOAD GAMBAR ===
+     ============================================================ */
+
+  /** Ambil ekstensi file dari MIME type. */
+  function extFromMime(mime) {
+    if (!mime) return "jpg";
+    const m = mime.toLowerCase();
+    if (m.includes("jpeg") || m.includes("jpg")) return "jpg";
+    if (m.includes("png"))  return "png";
+    if (m.includes("gif"))  return "gif";
+    if (m.includes("webp")) return "webp";
+    if (m.includes("svg"))  return "svg";
+    if (m.includes("bmp"))  return "bmp";
+    if (m.includes("avif")) return "avif";
+    return "jpg";
+  }
+
+  /** Tentukan nama file unduhan berdasarkan sumber gambar. */
+  function getDownloadFilename(src, idx) {
+    // Data URL → ekstensi dari MIME di dalam data URL
+    if (src.startsWith("data:")) {
+      const m = src.match(/^data:([^;,]+)/i);
+      const ext = m ? extFromMime(m[1]) : "jpg";
+      return `gambar-${idx + 1}.${ext}`;
+    }
+    // URL biasa → coba ambil nama file dari path
+    try {
+      const u = new URL(src, location.href);
+      const last = (u.pathname.split("/").pop() || "").trim();
+      if (last && /\.(jpe?g|png|gif|webp|svg|bmp|avif)$/i.test(last)) {
+        return decodeURIComponent(last);
+      }
+    } catch (e) {}
+    return `gambar-${idx + 1}.jpg`;
+  }
+
+  /** Trigger unduhan dari Blob. */
+  function triggerBlobDownload(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    a.rel = "noopener";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  }
+
+  /** Unduh gambar yang sedang tampil. */
+  async function downloadCurrentImage() {
+    const src = images[index];
+    if (!src) { toast("Tidak ada gambar untuk diunduh."); return; }
+
+    const rawName = getDownloadFilename(src, index);
+    const baseName = rawName.replace(/\.[^.]+$/, "") || `gambar-${index + 1}`;
+
+    downloadBtn.classList.add("busy");
+
+    try {
+      // === Cara 1: fetch → blob → unduh ===
+      // Berhasil untuk: data URL, same-origin, cross-origin dengan CORS.
+      const res = await fetch(src, { mode: "cors", cache: "no-cache" });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+
+      const blob = await res.blob();
+      const ext  = extFromMime(blob.type || res.headers.get("content-type"));
+      const filename = `${baseName}.${ext}`;
+
+      triggerBlobDownload(blob, filename);
+      toast(`Gambar diunduh: ${filename}`);
+    } catch (err) {
+      console.warn("[download] fetch gagal:", err);
+
+      // === Cara 2: fallback — buka di tab baru agar bisa disimpan manual ===
+      // Terjadi saat gambar cross-origin tanpa header CORS.
+      try {
+        const a = document.createElement("a");
+        a.href = src;
+        a.target = "_blank";
+        a.rel = "noopener";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        toast("Gambar dibuka di tab baru — simpan manual (Ctrl+S / tekan lama).");
+      } catch (err2) {
+        window.open(src, "_blank", "noopener");
+        toast("Tidak bisa mengunduh otomatis. Coba simpan manual.");
+      }
+    } finally {
+      downloadBtn.classList.remove("busy");
+    }
+  }
+
+  // Tombol unduh
+  downloadBtn.addEventListener("click", downloadCurrentImage);
+
   /* ============ KEYBOARD ============ */
   document.addEventListener("keydown", e => {
     if (panel.classList.contains("open")) { if (e.key === "Escape") closePanel(); return; }
-    if (e.key === "ArrowLeft")  { e.preventDefault(); slideTo(-1); }
-    if (e.key === "ArrowRight") { e.preventDefault(); slideTo(1); }
+    if (e.key === "ArrowLeft")  { e.preventDefault(); slideTo(-1); return; }
+    if (e.key === "ArrowRight") { e.preventDefault(); slideTo(1); return; }
+
+    // === TAMBAHAN: Ctrl+S / Cmd+S ===
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+      e.preventDefault();
+      downloadCurrentImage();
+    }
   });
 
   /* ============ INISIALISASI ============ */
@@ -568,7 +715,6 @@
     console.log("[PWA] Berjalan dalam mode standalone ✓");
   }
 
-  // Registrasi Service Worker
   if ("serviceWorker" in navigator && location.protocol !== "file:") {
     window.addEventListener("load", () => {
       navigator.serviceWorker.register("sw.js")
@@ -577,18 +723,16 @@
     });
   }
 
-  // Install prompt
   (function setupInstall() {
     const installSection  = document.getElementById("installSection");
     const installBtn      = document.getElementById("installBtn");
     const installHint     = document.getElementById("installHint");
     const installHintGen  = document.getElementById("installHintGeneric");
 
-    if (isStandalone) return; // sudah terinstal
+    if (isStandalone) return;
 
     const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
 
-    // iOS: tampilkan instruksi manual
     if (isIOS) {
       installHint.hidden = false;
       installSection.hidden = false;
@@ -613,7 +757,6 @@
       deferredPrompt = null;
     });
 
-    // Fallback: setelah 3 detik, jika prompt tidak muncul tapi browser mendukung PWA
     setTimeout(() => {
       if (!deferredPrompt && !isStandalone && installSection.hidden) {
         installHintGen.hidden = false;
